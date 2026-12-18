@@ -1,8 +1,16 @@
 import { expect, test } from "bun:test";
-import { distanceKm, matches, parseMinutes, parseQuery, sortItems, toItems, venueLocations } from "./public/lib.js";
+import { distanceKm, matches, parseMinutes, parseQuery, searchBody, sortItems, toItems, venueLocations } from "./public/lib.js";
 
 test("exclusions are not sent to Wolt", () => {
   expect(parseQuery(" pizza  -kebab ")).toEqual({ text: "pizza", include: ["pizza"], exclude: ["kebab"] });
+});
+
+test("a venue type is sent to Wolt as a product line filter", () => {
+  const place = { lat: 60, lon: 25, label: "Home" };
+  expect(searchBody("milk", "", place)).toEqual({ q: "milk", target: "items", lat: 60, lon: 25 });
+  expect(searchBody("milk", "pharmacy", place).sorting_and_filtering_v2).toEqual({
+    sections: [{ slug: "product_line", values: [{ slug: "pharmacy", title: "", selected: true }] }],
+  });
 });
 
 test("strict matching needs every word, ignoring case and diacritics", () => {

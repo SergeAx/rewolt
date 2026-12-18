@@ -1,4 +1,4 @@
-import { matches, parseQuery, sortItems, toItems, venueLocations } from "./lib.js";
+import { matches, parseQuery, searchBody, sortItems, toItems, venueLocations } from "./lib.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -63,7 +63,9 @@ async function search() {
   const no = ++searchNo;
   const input = $("q").value.trim();
   const parsed = parseQuery(input);
-  history.replaceState(null, "", input ? `?q=${encodeURIComponent(input)}` : "/");
+  const type = $("type").value;
+  const qs = new URLSearchParams({ ...(input && { q: input }), ...(type && { type }) }).toString();
+  history.replaceState(null, "", qs ? `?${qs}` : "/");
   found = null;
   render();
   if (!here) return status("Set a delivery address first.", true);
@@ -73,7 +75,7 @@ async function search() {
   const place = here;
   try {
     const [page, known] = await Promise.all([
-      api("/v1/pages/search", {}, { q: parsed.text, target: "items", lat: place.lat, lon: place.lon }),
+      api("/v1/pages/search", {}, searchBody(parsed.text, type, place)),
       loadLocations(place),
     ]);
     if (no !== searchNo) return;
@@ -179,6 +181,7 @@ $("search").addEventListener("submit", (e) => {
   e.preventDefault();
   search();
 });
+$("type").addEventListener("change", search);
 $("strict").addEventListener("change", render);
 $("sort").addEventListener("change", (e) => {
   store.set("sort", e.target.value);
@@ -187,7 +190,10 @@ $("sort").addEventListener("change", (e) => {
 
 const sort = store.get("sort");
 if (sort) document.querySelector(`[name=sort][value="${sort}"]`).checked = true;
-$("q").value = new URLSearchParams(window.location.search).get("q") ?? "";
+const params = new URLSearchParams(window.location.search);
+$("q").value = params.get("q") ?? "";
+$("type").value = params.get("type") ?? "";
+if ($("type").selectedIndex < 0) $("type").value = "";
 if (here) {
   $("address").value = here.label;
   loadLocations(here);

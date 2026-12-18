@@ -10,6 +10,15 @@ export function parseQuery(input) {
   };
 }
 
+export function searchBody(text, type, { lat, lon }) {
+  const body = { q: text, target: "items", lat, lon };
+  if (type) {
+    const values = [{ slug: type, title: "", selected: true }];
+    body.sorting_and_filtering_v2 = { sections: [{ slug: "product_line", values }] };
+  }
+  return body;
+}
+
 export function matches(name, { include, exclude }, strict) {
   const folded = fold(name);
   return (

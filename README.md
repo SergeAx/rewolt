@@ -16,6 +16,8 @@ page.
 - `pizza -kebab` finds pizza and drops every name containing "kebab".
 - Untick **Name contains every word** to see Wolt's fuzzy matches too, such as
   "oat drink" for `oat milk`.
+- Pick a venue type, such as restaurants, groceries or pharmacies, to search only
+  there.
 
 ## Test
 
@@ -29,7 +31,8 @@ bun test
 relays a fixed list of Wolt API calls, because Wolt answers 403 to browsers on
 any other site.
 
-Wolt returns at most 200 items per search, so sorting covers those 200. Items
+Wolt returns at most 200 items per search, so sorting covers those 200. The
+venue type filter runs on Wolt's side, so it gets 200 items of its own. Items
 carry no coordinates: distance is a straight line to the venue, whose location
 comes from Wolt's venue lists.
 
