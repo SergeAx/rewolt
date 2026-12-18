@@ -1,0 +1,35 @@
+# rewolt
+
+Wolt item search without the noise: only what you typed, sorted by distance or
+delivery time.
+
+## Run
+
+```sh
+bun serve.ts
+```
+
+Open <http://localhost:8080> (set `PORT` to change it), pick a delivery address
+and search.
+
+- `pizza -kebab` finds pizza and drops every name containing "kebab".
+- Untick **Name contains every word** to see Wolt's fuzzy matches too, such as
+  "oat drink" for `oat milk`.
+
+## Test
+
+```sh
+bun test
+```
+
+## How it works
+
+`public/` is a plain static page with no build step. `serve.ts` serves it and
+relays a fixed list of Wolt API calls, because Wolt answers 403 to browsers on
+any other site.
+
+Wolt returns at most 200 items per search, so sorting covers those 200. Items
+carry no coordinates: distance is a straight line to the venue, whose location
+comes from Wolt's venue lists.
+
+The API is undocumented and may change without notice.

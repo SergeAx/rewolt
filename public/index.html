@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rewolt</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <form id="search" role="search">
+      <input id="q" type="search" placeholder="What are you looking for? Try: pizza -kebab" aria-label="Search" autocomplete="off" autofocus>
+      <button type="submit">Search</button>
+    </form>
+
+    <div class="row">
+      <div class="place">
+        <input id="address" type="text" placeholder="Delivery address" aria-label="Delivery address" autocomplete="off">
+        <ul id="suggestions" hidden></ul>
+      </div>
+      <button id="locate" type="button">Use my location</button>
+    </div>
+
+    <div class="row">
+      <fieldset id="sort">
+        <legend>Sort by</legend>
+        <label><input type="radio" name="sort" value="distance" checked><span>Distance</span></label>
+        <label><input type="radio" name="sort" value="time"><span>Delivery time</span></label>
+      </fieldset>
+      <label class="check"><input id="strict" type="checkbox" checked> Name contains every word</label>
+    </div>
+  </header>
+
+  <main>
+    <p id="status" role="status"></p>
+    <ol id="results"></ol>
+  </main>
+
+  <template id="card">
+    <li>
+      <a target="_blank" rel="noopener noreferrer">
+        <img alt="" loading="lazy" width="72" height="72">
+        <span class="what"><strong class="name"></strong><span class="venue"></span></span>
+        <span class="facts"><span class="km"></span><span class="eta"></span><span class="price"></span></span>
+      </a>
+    </li>
+  </template>
+</body>
+</html>
