@@ -10,7 +10,8 @@ bun serve.ts
 ```
 
 Open <http://localhost:8080> (set `PORT` to change it), pick a delivery address
-and search.
+and search. On Windows, `rewolt.cmd` does both: it starts the server and opens the
+page.
 
 - `pizza -kebab` finds pizza and drops every name containing "kebab".
 - Untick **Name contains every word** to see Wolt's fuzzy matches too, such as
