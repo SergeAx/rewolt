@@ -36,8 +36,9 @@ venue type filter runs on Wolt's side, so it gets 200 items of its own. Items
 carry no coordinates: distance is a straight line to the venue, whose location
 comes from Wolt's venue lists.
 
-The price per kg or litre is the store's own figure, so it leaves out bottle
-deposits. Items without one, such as most restaurant dishes, show none and sort
-last.
+The price per kg or litre is the store's own figure where there is one, and
+leaves out bottle deposits. Otherwise it is calculated from the amount in the
+name, such as `120 g` or `3x60g`. Items with no amount or an unclear one, such as
+`6-pack` or `pizza + cola 0.33l`, show none and sort last.
 
 The API is undocumented and may change without notice.

@@ -47,14 +47,29 @@ const UNITS = {
   "per-100ml": ["l", 10],
 };
 
-export function unitPrice({ unit_price, unit_price_type, description }) {
+const AMOUNT = /(?:(\d+) ?[x×] ?)?(?<!\d[.,–-]?)(\d+(?:[.,]\d+)?)\s?(kg|gr?|ml|l)(?![\p{L}\d'’])/giu;
+const UNCLEAR_COUNT = /\d ?[x×](?!\p{L})|(?<!\p{L})[x×] ?\d|pack|\s\+\s.*\d/iu;
+
+function unitPriceFromName(name, price) {
+  const amounts = [...name.matchAll(AMOUNT)];
+  if (amounts.length !== 1) return null;
+  const [, count, size, unit] = amounts[0];
+  if (!count && UNCLEAR_COUNT.test(name)) return null;
+  const amount = (count ?? 1) * size.replace(",", ".");
+  if (!amount) return null;
+  const isBase = /^(kg|l)$/i.test(unit);
+  return { unit: /g/i.test(unit) ? "kg" : "l", unitPrice: Math.round((price / amount) * (isBase ? 1 : 1000)) };
+}
+
+export function unitPrice({ unit_price, unit_price_type, description, name = "", price }) {
   if (unit_price && UNITS[unit_price_type]) {
     const [unit, factor] = UNITS[unit_price_type];
     return { unit, unitPrice: unit_price * factor };
   }
   // K-Market stores leave the fields empty and end the description with "1,35 €/l".
   const [, amount, unit] = description?.match(/(?<![\d.,])(\d+(?:[.,]\d+)?) ?€\/(kg|l)\s*$/) ?? [];
-  return amount ? { unit, unitPrice: Math.round(amount.replace(",", ".") * 100) } : { unitPrice: Infinity };
+  if (amount) return { unit, unitPrice: Math.round(amount.replace(",", ".") * 100) };
+  return unitPriceFromName(name, price) ?? { unitPrice: Infinity };
 }
 
 export function venueLocations(pages) {

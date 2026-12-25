@@ -51,6 +51,36 @@ test("a unit price is read from the end of the description", () => {
   expect(unitPrice({ description: "Crackers\n37.90 €/kg" })).toEqual({ unit: "kg", unitPrice: 3790 });
 });
 
+test.each([
+  ["Losos fileti Banga 120 g", 30000, "kg", 250000],
+  ["Sardine u ulju 160G", 37000, "kg", 231250],
+  ["Jadranska sardina 95gr Podravka", 12700, "kg", 133684],
+  ["Blago Soljena Harenga 2.2Kg", 262500, "kg", 119318],
+  ["Jogurt 2,8% 0,25l", 8000, "l", 32000],
+  ["EVA SKUSA FIL. UM. RAJC.170g", 17000, "kg", 100000],
+  ["Tunjevina - 3x60g", 54000, "kg", 300000],
+])("the unit price of %s is calculated from its name", (name, price, unit, expected) => {
+  expect(unitPrice({ name, price })).toEqual({ unit, unitPrice: expected });
+});
+
+test.each([
+  "Pizza Pepperoni + Coca Cola 0.33l",
+  "2 x Pizza ja 1,5L juoma",
+  "Pepsi 1.5L X4",
+  "Beer 0,33l 6-pack",
+  "Tuna in olive oil 170g/120g",
+  "Diapers 9-14kg",
+  "Hair dye 5 L'Oréal",
+  "Pizza 32 cm",
+])("%s has no clear amount, so no unit price", (name) => {
+  expect(unitPrice({ name, price: 1000 })).toEqual({ unitPrice: Infinity });
+});
+
+test("the store's own unit price wins over the name", () => {
+  const item = { name: "Beer 330ml", price: 135, unit_price: 364, unit_price_type: "per-l" };
+  expect(unitPrice(item)).toEqual({ unit: "l", unitPrice: 364 });
+});
+
 test("items not priced by weight or volume have no unit price", () => {
   const none = { unitPrice: Infinity };
   expect(unitPrice({ unit_price: 50, unit_price_type: "per-piece" })).toEqual(none);
