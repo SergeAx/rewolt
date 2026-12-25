@@ -87,3 +87,5 @@ fieldset :focus-visible + span { outline: 2px solid var(--accent); outline-offse
 .facts { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .venue, .facts { color: var(--muted); font-size: .9em; }
 .by-distance .km, .by-time .eta { color: var(--accent); font-size: 1.1em; font-weight: 600; }
+.unit { font-size: .9em; opacity: .85; }
+.by-unit .unit { color: var(--accent); font-size: 1em; font-weight: 600; }

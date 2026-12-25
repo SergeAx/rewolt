@@ -1,7 +1,7 @@
 # rewolt
 
-Wolt item search without the noise: only what you typed, sorted by distance or
-delivery time.
+Wolt item search without the noise: only what you typed, sorted by distance,
+delivery time or price per kg/l.
 
 ## Run
 
@@ -35,5 +35,9 @@ Wolt returns at most 200 items per search, so sorting covers those 200. The
 venue type filter runs on Wolt's side, so it gets 200 items of its own. Items
 carry no coordinates: distance is a straight line to the venue, whose location
 comes from Wolt's venue lists.
+
+The price per kg or litre is the store's own figure, so it leaves out bottle
+deposits. Items without one, such as most restaurant dishes, show none and sort
+last.
 
 The API is undocumented and may change without notice.

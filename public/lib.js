@@ -40,6 +40,23 @@ export function parseMinutes(range) {
   return nums ? nums.reduce((a, b) => a + b) / nums.length : Infinity;
 }
 
+const UNITS = {
+  "per-kg": ["kg", 1],
+  "per-100g": ["kg", 10],
+  "per-l": ["l", 1],
+  "per-100ml": ["l", 10],
+};
+
+export function unitPrice({ unit_price, unit_price_type, description }) {
+  if (unit_price && UNITS[unit_price_type]) {
+    const [unit, factor] = UNITS[unit_price_type];
+    return { unit, unitPrice: unit_price * factor };
+  }
+  // K-Market stores leave the fields empty and end the description with "1,35 €/l".
+  const [, amount, unit] = description?.match(/(?<![\d.,])(\d+(?:[.,]\d+)?) ?€\/(kg|l)\s*$/) ?? [];
+  return amount ? { unit, unitPrice: Math.round(amount.replace(",", ".") * 100) } : { unitPrice: Infinity };
+}
+
 export function venueLocations(pages) {
   const locations = new Map();
   for (const page of pages) {
@@ -68,6 +85,7 @@ export function toItems(page, here, locations) {
       venue: m.venue_name,
       price: m.price,
       currency: m.currency,
+      ...unitPrice(details),
       image: m.image?.url,
       rating: m.venue_rating?.score,
       estimate: m.estimate_range,
@@ -83,7 +101,13 @@ export function toItems(page, here, locations) {
 
 const compare = (a, b) => (a === b ? 0 : a < b ? -1 : 1);
 
+const SORT_KEYS = {
+  distance: ["km", "minutes"],
+  time: ["minutes", "km"],
+  unit: ["unitPrice", "km"],
+};
+
 export function sortItems(items, by) {
-  const [first, second] = by === "time" ? ["minutes", "km"] : ["km", "minutes"];
+  const [first, second] = SORT_KEYS[by];
   return items.toSorted((a, b) => compare(a[first], b[first]) || compare(a[second], b[second]));
 }

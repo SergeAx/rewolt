@@ -91,6 +91,10 @@ async function search() {
   }
 }
 
+function money(amount, currency) {
+  return new Intl.NumberFormat("en", { style: "currency", currency }).format(amount / 100);
+}
+
 function card(item) {
   const li = $("card").content.cloneNode(true);
   const set = (cls, text) => (li.querySelector(`.${cls}`).textContent = text);
@@ -98,7 +102,8 @@ function card(item) {
   set("venue", item.rating ? `${item.venue} · ★ ${item.rating.toFixed(1)}` : item.venue);
   set("km", Number.isFinite(item.km) ? `${item.km.toFixed(1)} km` : "? km");
   set("eta", item.estimate ? `${item.estimate} min` : "no estimate");
-  set("price", new Intl.NumberFormat("en", { style: "currency", currency: item.currency }).format(item.price / 100));
+  set("price", money(item.price, item.currency));
+  set("unit", item.unit ? `${money(item.unitPrice, item.currency)}/${item.unit}` : "");
   if (item.url) li.querySelector("a").href = item.url;
   const img = li.querySelector("img");
   if (item.image) img.src = `${item.image}?w=200`;

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { distanceKm, matches, parseMinutes, parseQuery, searchBody, sortItems, toItems, venueLocations } from "./public/lib.js";
+import { distanceKm, matches, parseMinutes, parseQuery, searchBody, sortItems, toItems, unitPrice, venueLocations } from "./public/lib.js";
 
 test("exclusions are not sent to Wolt", () => {
   expect(parseQuery(" pizza  -kebab ")).toEqual({ text: "pizza", include: ["pizza"], exclude: ["kebab"] });
@@ -39,6 +39,33 @@ test("sorting breaks ties by the other key and puts unknowns last", () => {
   ];
   expect(sortItems(items, "distance").map((i) => i.id)).toEqual(["fast", "slow", "far", "unknown"]);
   expect(sortItems(items, "time").map((i) => i.id)).toEqual(["far", "fast", "unknown", "slow"]);
+});
+
+test("unit prices are normalised to a kilogram or a litre", () => {
+  expect(unitPrice({ unit_price: 219, unit_price_type: "per-kg" })).toEqual({ unit: "kg", unitPrice: 219 });
+  expect(unitPrice({ unit_price: 399, unit_price_type: "per-100ml" })).toEqual({ unit: "l", unitPrice: 3990 });
+});
+
+test("a unit price is read from the end of the description", () => {
+  expect(unitPrice({ description: "Fresh milk.\n1,35 €/l" })).toEqual({ unit: "l", unitPrice: 135 });
+  expect(unitPrice({ description: "Crackers\n37.90 €/kg" })).toEqual({ unit: "kg", unitPrice: 3790 });
+});
+
+test("items not priced by weight or volume have no unit price", () => {
+  const none = { unitPrice: Infinity };
+  expect(unitPrice({ unit_price: 50, unit_price_type: "per-piece" })).toEqual(none);
+  expect(unitPrice({ description: "Was 2 €/l, now cheaper" })).toEqual(none);
+  expect(unitPrice({})).toEqual(none);
+});
+
+test("sorting by unit price puts items without one last", () => {
+  const items = [
+    { id: "none", unitPrice: Infinity, km: 1 },
+    { id: "dear", unitPrice: 300, km: 1 },
+    { id: "cheap", unitPrice: 100, km: 5 },
+    { id: "cheap and near", unitPrice: 100, km: 2 },
+  ];
+  expect(sortItems(items, "unit").map((i) => i.id)).toEqual(["cheap and near", "cheap", "dear", "none"]);
 });
 
 test("anything but an available menu item is dropped", () => {
